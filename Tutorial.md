@@ -2,6 +2,7 @@
 * [Installing Simple SOAP Client](/gravity00/SimpleSOAPClient/wiki/Tutorial#installing-simple-soap-client)
 * [SOAP Envelopes](/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-envelopes)
  * [Creating SOAP Envelope Body](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-body)
+ * [Creating SOAP Envelope Headers](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-headers)
 
 ## Installing Simple SOAP Client
 Simple SOAP Client can be installed via [NuGet](https://www.nuget.org/packages/SimpleSOAPClient) packages. Just run the following command in your project or search for it in Visual Studio NuGet package explorer:
@@ -34,5 +35,24 @@ public class CreateUserResponse
 {
 	[XmlElement("Suceeded")]
 	public bool Suceeded { get; set; }
+}
+```
+### Creating SOAP Envelope Headers
+To create a type that can be included or read as a SOAP Envelope header, it must have `XmlRoot` attribute and extend from the `SoapHeader` class (extending is not a requirement, but helps keeping with the standard). Here are some examples:
+
+```csharp
+[XmlRoot("Tracking", Namespace = "http://services.company.com")]
+public class TrackingIdHeader : SimpleSOAPClient.Models.SoapHeader
+{
+	[XmlElement("Id")]
+	public Guid Id { get; set; }
+
+	[XmlElement("CreatedOn")]
+	public DateTime CreatedOn { get; set; }
+
+	public TrackingIdHeader()
+	{
+		MustUnderstand = 0; // this is the default value
+	}
 }
 ```
