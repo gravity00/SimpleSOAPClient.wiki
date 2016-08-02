@@ -1,7 +1,7 @@
 ## Content
-* [Installing Simple SOAP Client](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#installing-simple-soap-client)
-* [SOAP Envelopes](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-envelopes)
- * [Creating SOAP Envelope Body](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-body)
+* [Installing Simple SOAP Client](/gravity00/SimpleSOAPClient/wiki/Tutorial#installing-simple-soap-client)
+* [SOAP Envelopes](/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-envelopes)
+ * [Creating SOAP Envelope Body](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-body)
 
 ## Installing Simple SOAP Client
 Simple SOAP Client can be installed via [NuGet](https://www.nuget.org/packages/SimpleSOAPClient) packages. Just run the following command in your project or search for it in Visual Studio NuGet package explorer:
