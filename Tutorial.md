@@ -16,6 +16,8 @@ The currently recommended version to install is [2.0.0-rc03](https://www.nuget.o
 ## SOAP Envelopes
 This library provides a way to send SOAP Envelopes using the HTTP protocol. These objects are serialized to their XML representations using attributes and classes present in the `System.Xml.Serialization` and `System.Xml.Linq` namespaces. This should be extensible enough to create any XML representation of a given SOAP body or header to the developer needs.
 
+To create SOAP Envelopes you can either create an instance `new SoapEnvelope()` or use the helper method `SoapEnvelope.Prepare()`.
+
 ### Creating SOAP Envelope Body
 To create a type that can be included or read from the SOAP Envelope body, the only requirement is to have the `XmlRoot` attribute. Here are some examples:
 
@@ -36,6 +38,13 @@ public class CreateUserResponse
 	[XmlElement("Suceeded")]
 	public bool Suceeded { get; set; }
 }
+```
+To assign or read the object to and from the SOAP Envelope body, the easiest way is to use the helper methods `SoapEnvelope EnvelopeHelpers.Body<T>(SoapEnvelope, T)` or `T EnvelopeHelpers.Body<T>(SoapEnvelope)`. Example:
+
+```csharp
+var envelope = SoapEnvelope.Prepare();
+envelope.Body(new CreateUserRequest());
+var request = envelope.Body<CreateUserRequest>();
 ```
 ### Creating SOAP Envelope Headers
 To create a type that can be included or read as a SOAP Envelope header, it must have `XmlRoot` attribute and extend from the `SoapHeader` class (extending is not a requirement, but helps keeping with the standard). Here are some examples:
