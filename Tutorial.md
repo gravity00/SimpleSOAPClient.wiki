@@ -93,6 +93,8 @@ To send a server request to the SOAP endpoint, one of the `ISoapClient.Send` ove
 using(var client = SoapClient.Prepare()){
 	var responseEnvelope = 
 		await client.SendAsync(
+			"https://services.company.com/Service.svc",
+			"http://services.company.com/IService/CreateUser",
 			SoapEnvelope.Prepare()
 				.WithHeaders(new TrackingHeader())
 				.Body(new CreateUserRequest()));
@@ -100,3 +102,4 @@ using(var client = SoapClient.Prepare()){
 	var response = responseEnvelope.Body<CreateUserResponse>();
 }
 ```
+> Note: Don't forget, if needed, to handle SimpleSOAPClient exceptions, like `FaultException` or `SoapEnvelopeDeserializationException`.
