@@ -39,7 +39,7 @@ public class CreateUserResponse
 	public bool Suceeded { get; set; }
 }
 ```
-To assign or read the object to and from the SOAP Envelope body, the easiest way is to use the helper methods `SoapEnvelope EnvelopeHelpers.Body<T>(SoapEnvelope, T)` or `T EnvelopeHelpers.Body<T>(SoapEnvelope)`. Example:
+To assign or read the object to and from the SOAP Envelope body, the easiest way is to use the helper methods `EnvelopeHelpers.Body` overloads. Example:
 
 ```csharp
 var envelope = SoapEnvelope.Prepare();
@@ -51,7 +51,7 @@ To create a type that can be included or read as a SOAP Envelope header, it must
 
 ```csharp
 [XmlRoot("Tracking", Namespace = "http://services.company.com")]
-public class TrackingIdHeader : SimpleSOAPClient.Models.SoapHeader
+public class TrackingHeader : SimpleSOAPClient.Models.SoapHeader
 {
 	[XmlElement("Id")]
 	public Guid Id { get; set; }
@@ -59,9 +59,16 @@ public class TrackingIdHeader : SimpleSOAPClient.Models.SoapHeader
 	[XmlElement("CreatedOn")]
 	public DateTime CreatedOn { get; set; }
 
-	public TrackingIdHeader()
+	public TrackingHeader()
 	{
 		MustUnderstand = 0; // this is the default value
 	}
 }
+```
+To assign or read the object to and from the SOAP Envelope header, the easiest way is to use the helper methods `EnvelopeHelpers.WithHeaders` overloads. Example:
+
+```csharp
+var envelope = SoapEnvelope.Prepare();
+envelope.WithHeaders(new TrackingHeader());
+var header = envelope.Header<TrackingHeader>("{http://services.company.com}Tracking");
 ```
