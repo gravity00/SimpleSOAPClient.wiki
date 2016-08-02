@@ -1,4 +1,7 @@
 ## Content
+* [Installing Simple SOAP Client](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#installing-simple-soap-client)
+* [SOAP Envelopes](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-envelopes)
+ * [Creating SOAP Envelope Body](https://github.com/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-body)
 
 ## Installing Simple SOAP Client
 Simple SOAP Client can be installed via [NuGet](https://www.nuget.org/packages/SimpleSOAPClient) packages. Just run the following command in your project or search for it in Visual Studio NuGet package explorer:
@@ -8,3 +11,28 @@ Install-Package SimpleSOAPClient -Pre
 ```
 
 The currently recommended version to install is [2.0.0-rc03](https://www.nuget.org/packages/SimpleSOAPClient/2.0.0-rc03) or greater, even in its release candidate state. Older and stable versions should work as expected ([1.2.2](https://www.nuget.org/packages/SimpleSOAPClient/1.2.2)) but a major improvement was made in releases 2.x, specially in the handlers pipeline logic.
+
+## SOAP Envelopes
+This library provides a way to send SOAP Envelopes using the HTTP protocol. These objects are serialized to their XML representations using attributes and classes present in the `System.Xml.Serialization` and `System.Xml.Linq` namespaces. This should be extensible enough to create any XML representation of a given SOAP body or header to the developer needs.
+
+### Creating SOAP Envelope Body
+To create a type that can be included or read from the SOAP Envelope body, the only requirement is to have the `XmlRoot` attribute. Here are some examples:
+
+```csharp
+[XmlRoot("CreateUserRequest", Namespace = "http://services.company.com")]
+public class CreateUserRequest
+{
+	[XmlElement("Username")]
+	public string Username { get; set; }
+
+	[XmlElement("Password")]
+	public string Password { get; set; }
+}
+
+[XmlRoot("CreateUserResponse", Namespace = "http://services.company.com")]
+public class CreateUserResponse
+{
+	[XmlElement("Suceeded")]
+	public bool Suceeded { get; set; }
+}
+```
