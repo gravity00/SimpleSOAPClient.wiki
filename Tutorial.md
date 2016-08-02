@@ -3,6 +3,8 @@
 * [SOAP Envelopes](/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-envelopes)
  * [Creating SOAP Envelope Body](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-body)
  * [Creating SOAP Envelope Headers](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-headers)
+* [SOAP Client](/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-client)
+ * [Sending SOAP Envelopes](/gravity00/SimpleSOAPClient/wiki/Tutorial#sending-soap-envelopes)
 
 ## Installing Simple SOAP Client
 Simple SOAP Client can be installed via [NuGet](https://www.nuget.org/packages/SimpleSOAPClient) packages. Just run the following command in your project or search for it in Visual Studio NuGet package explorer:
@@ -71,4 +73,30 @@ To assign or read the object to and from the SOAP Envelope header, the easiest w
 var envelope = SoapEnvelope.Prepare();
 envelope.WithHeaders(new TrackingHeader());
 var header = envelope.Header<TrackingHeader>("{http://services.company.com}Tracking");
+```
+## SOAP Client
+To send SOAP Envelopes to a given endpoint, the `SoapClient` class can be used. You can create instances of this class in the following ways:
+```csharp
+using(var client = new SoapClient()){
+
+}
+
+using(var client = SoapClient.Prepare()){
+
+}
+```
+> Note: this is an `IDisposable` instance, so don't forget to release the allocated resources or memory leaks may occur.
+
+### Sending SOAP Envelopes
+To send a server request to the SOAP endpoint, one of the `ISoapClient.Send` overloads can be used. Here is an example using the previous example objects:
+```csharp
+using(var client = SoapClient.Prepare()){
+	var responseEnvelope = 
+		await client.SendAsync(
+			SoapEnvelope.Prepare()
+				.WithHeaders(new TrackingHeader())
+				.Body(new CreateUserRequest()));
+	
+	var response = responseEnvelope.Body<CreateUserResponse>();
+}
 ```
