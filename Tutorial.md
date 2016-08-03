@@ -97,9 +97,51 @@ using(var client = SoapClient.Prepare()){
 			"http://services.company.com/IService/CreateUser",
 			SoapEnvelope.Prepare()
 				.WithHeaders(new TrackingHeader())
-				.Body(new CreateUserRequest()));
+				.Body(new CreateUserRequest()), ct);
 	
 	var response = responseEnvelope.Body<CreateUserResponse>();
 }
 ```
 > Note: Don't forget, if needed, to handle SimpleSOAPClient exceptions, like `FaultException` or `SoapEnvelopeDeserializationException`.
+
+### Handlers
+
+Handlers add behavior to a SOAP Client instance and are invoked as a pipeline based on their `ISoapHandler.Order` ascending value. They can, as an example, add security SOAP headers or log all requests and responses made by a given client. Here is a sample code:
+
+```csharp
+using(var client = 
+	SoapClient.Prepare()
+		.WithHandler(new DelegatingSoapHandler
+		{
+			Order = int.MaxValue, // Will be the last handler before the request and the first after the response
+			OnSoapEnvelopeRequest = args =>
+			{
+				args.Envelope.WithHeaders(new TrackingHeader
+				{
+					Id = args.TrackingId, CreatedOn = DateTime.UtcNow
+				}, KnownHeader.Oasis.Security.UsernameTokenAndPasswordText("some-user", "some-password"));
+			}
+			OnHttpRequestAsyncAction = async (c, args, cnt) =>
+			{
+				Logger.Trace(
+					"SOAP Outbound Request [{0}] -> {1} {2}({3})\n{4}",
+					args.TrackingId, args.Request.Method, args.Url, args.Action,
+					await args.Request.Content.ReadAsStringAsync());
+			},
+			OnHttpResponseAsyncAction = async (c, args, cnt) =>
+			{
+				Logger.Trace(
+					"SOAP Outbound Response [{0}] -> {1}({2}) {3} {4}\n{5}",
+					args.TrackingId, args.Url, args.Action, (int) args.Response.StatusCode,
+					args.Response.StatusCode, await args.Response.Content.ReadAsStringAsync());
+			}
+		})){
+	var responseEnvelope = 
+		await client.SendAsync(
+			"https://services.company.com/Service.svc",
+			"http://services.company.com/IService/CreateUser",
+			SoapEnvelope.Prepare().Body(new CreateUserRequest()), ct);
+	
+	var response = responseEnvelope.Body<CreateUserResponse>();
+}
+```
