@@ -5,6 +5,8 @@
  * [Creating SOAP Envelope Headers](/gravity00/SimpleSOAPClient/wiki/Tutorial#creating-soap-envelope-headers)
 * [SOAP Client](/gravity00/SimpleSOAPClient/wiki/Tutorial#soap-client)
  * [Sending SOAP Envelopes](/gravity00/SimpleSOAPClient/wiki/Tutorial#sending-soap-envelopes)
+ * [Handlers](/gravity00/SimpleSOAPClient/wiki/Tutorial#handlers)
+* [Advanced Example](/gravity00/SimpleSOAPClient/wiki/Tutorial#advanced-example)
 
 ## Installing Simple SOAP Client
 Simple SOAP Client can be installed via [NuGet](https://www.nuget.org/packages/SimpleSOAPClient) packages. Just run the following command in your project or search for it in Visual Studio NuGet package explorer:
@@ -143,5 +145,132 @@ using(var client =
 			SoapEnvelope.Prepare().Body(new CreateUserRequest()), ct);
 	
 	var response = responseEnvelope.Body<CreateUserResponse>();
+}
+```
+
+## Advanced Example
+This is a working example of the tutorial code:
+
+```csharp
+public static class Program
+{
+	// NLog in this case
+	private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
+
+	public static void Main(string[] args)
+	{
+		try
+		{
+			Logger.Info("Application started...");
+
+			MainAsync(args, CancelationToken.None).Wait(CancelationToken.None);
+		}
+		catch (Exception e)
+		{
+			Logger.Fatal(e, "An unexpected exception has occured");
+		}
+		finally
+		{
+			Logger.Info("Application terminated. Press <enter> to exit...");
+			Console.ReadLine();
+		}
+	}
+	
+	public static async Task MainAsync(string[] args, CancelationToken ct)
+	{
+		using(var client = 
+			SoapClient.Prepare()
+				.WithHandler(new DelegatingSoapHandler
+				{
+					Order = int.MaxValue, // Will be the last handler before the request and the first after the response
+					OnSoapEnvelopeRequest = args =>
+					{
+						args.Envelope.WithHeaders(new TrackingHeader
+						{
+							Id = args.TrackingId, CreatedOn = DateTime.UtcNow
+						}, KnownHeader.Oasis.Security.UsernameTokenAndPasswordText("some-user", "some-password"));
+					}
+					OnHttpRequestAsyncAction = async (c, args, cnt) =>
+					{
+						Logger.Trace(
+							"SOAP Outbound Request [{0}] -> {1} {2}({3})\n{4}",
+							args.TrackingId, args.Request.Method, args.Url, args.Action,
+							await args.Request.Content.ReadAsStringAsync());
+					},
+					OnHttpResponseAsyncAction = async (c, args, cnt) =>
+					{
+						Logger.Trace(
+							"SOAP Outbound Response [{0}] -> {1}({2}) {3} {4}\n{5}",
+							args.TrackingId, args.Url, args.Action, (int) args.Response.StatusCode,
+							args.Response.StatusCode, await args.Response.Content.ReadAsStringAsync());
+					}
+				})){
+			
+			var requestEnvelope = SoapEnvelope.Prepare().Body(new CreateUserRequest());
+			
+			SoapEnvelope responseEnvelope;
+			
+			try
+			{
+				responseEnvelope = 
+					await client.SendAsync(
+						"https://services.company.com/Service.svc",
+						"http://services.company.com/IService/CreateUser",
+						requestEnvelope, ct);
+			}
+			catch (SoapEnvelopeSerializationException e)
+			{
+				Logger.Error(e, $"Failed to serialize the SOAP Envelope [Envelope={e.Envelope}]");
+				throw;
+			}
+			catch (SoapEnvelopeDeserializationException e)
+			{
+				Logger.Error(e, $"Failed to deserialize the response into a SOAP Envelope [XmlValue={e.XmlValue}]");
+				throw;
+			}
+
+			try
+			{
+				var response = responseEnvelope.Body<CreateUserResponse>();
+			}
+			catch (FaultException e)
+			{
+				Logger.Error(e, $"The server returned a fault [Code={e.Code}, String={e.String}, Actor={e.Actor}]");
+				throw;
+			}
+		}
+	}
+}
+
+[XmlRoot("CreateUserRequest", Namespace = "http://services.company.com")]
+public class CreateUserRequest
+{
+    [XmlElement("Username")]
+    public string Username { get; set; }
+
+    [XmlElement("Password")]
+    public string Password { get; set; }
+}
+
+[XmlRoot("CreateUserResponse", Namespace = "http://services.company.com")]
+public class CreateUserResponse
+{
+    [XmlElement("Suceeded")]
+    public bool Suceeded { get; set; }
+}
+
+[XmlRoot("Tracking", Namespace = "http://services.company.com")]
+public class TrackingHeader : SimpleSOAPClient.Models.SoapHeader
+{
+    [XmlElement("Id")]
+    public Guid Id { get; set; }
+
+    [XmlElement("CreatedOn")]
+    public DateTime CreatedOn { get; set; }
+
+    public TrackingHeader()
+    {
+        MustUnderstand = 0; // this is the default value
+    }
 }
 ```
