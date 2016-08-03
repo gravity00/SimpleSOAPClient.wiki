@@ -154,7 +154,7 @@ This is a working example of the tutorial code:
 ```csharp
 public static class Program
 {
-	// NLog in this case
+	//	NLog in this case
 	private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
 
 	public static void Main(string[] args)
@@ -206,7 +206,11 @@ public static class Program
 					}
 				})){
 			
-			var requestEnvelope = SoapEnvelope.Prepare().Body(new CreateUserRequest());
+			var requestEnvelope = SoapEnvelope.Prepare().Body(new CreateUserRequest
+			{
+				Username = "someemail@company.com",
+				Password = "amazing, my password is!!!"
+			});
 			
 			SoapEnvelope responseEnvelope;
 			
@@ -232,6 +236,7 @@ public static class Program
 			try
 			{
 				var response = responseEnvelope.Body<CreateUserResponse>();
+				Logger.Debug("Response-> Suceeded: {0}", response.Suceeded);
 			}
 			catch (FaultException e)
 			{
